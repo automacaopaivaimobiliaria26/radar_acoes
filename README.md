@@ -93,7 +93,7 @@ nota = 100 x (0,40 x percentil_volume
            + 0,15 x percentil_atencao)
 ```
 
-Quando notícias ou atenção estão ausentes ou parciais, o cálculo redistribui proporcionalmente os pesos dos componentes completos e marca a nota como parcial. A busca RSS usa o ticker e o nome empresarial disponível no cadastro local; se não houver nome cadastrado, consulta o ticker e marca o registro como parcial. A watchlist Markdown e seu CSV correspondente contêm as 15 maiores notas de cada mercado, com ticker, nota, volume relativo, retorno de 5 pregões, notícias das últimas 24 horas e motivo. Os percentis são calculados dentro de cada mercado e com dados disponíveis até a data da watchlist.
+Quando notícias ou atenção estão ausentes ou parciais, o cálculo redistribui proporcionalmente os pesos dos componentes completos e marca a nota como parcial. A busca RSS usa o ticker e o nome empresarial disponível no cadastro local; se não houver nome cadastrado, consulta o ticker e marca o registro como parcial. Para reduzir respostas HTTP 429, as consultas aguardam 15 segundos entre ações e repetem uma consulta limitada após pausas crescentes de 60, 120 e 240 segundos; se o bloqueio persistir, a execução interrompe as consultas restantes e as registra como indisponíveis. A watchlist Markdown e seu CSV correspondente contêm as 15 maiores notas de cada mercado, com ticker, nota, volume relativo, retorno de 5 pregões, notícias das últimas 24 horas e motivo. Os percentis são calculados dentro de cada mercado e com dados disponíveis até a data da watchlist.
 
 ## Validação histórica
 

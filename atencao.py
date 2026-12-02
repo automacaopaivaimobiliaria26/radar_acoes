@@ -23,7 +23,8 @@ from radar.config import RAIZ
 URL_RSS = "https://news.google.com/rss/search"
 ARQUIVO_HISTORICO = ARQUIVO_ATENCAO
 MAX_ACOES = MAX_ACOES_NOTICIAS
-PAUSA_BUSCAS = 2.0
+PAUSA_BUSCAS = 15.0
+ESPERAS_RETENTATIVA_RSS = (60, 120, 240)
 TIMEOUT = 25
 COLUNAS_HISTORICO = (
     "data", "mercado", "ticker", "volume_relativo", "noticias_24h", "media_7d",
@@ -280,11 +281,23 @@ def main() -> int:
         chave_nome = (candidata["mercado"], candidata["ticker"].replace(".", "-").replace("$", "-"))
         nome_empresa = nomes.get(chave_nome, "")
         if not consultas_interrompidas:
-            try:
-                contagem = consulta_rss(candidata, agora, nome_empresa)
-            except BloqueioRSS as erro:
-                consultas_interrompidas = True
-                LOG.error("RSS limitou as consultas (%s); as próximas ações ficam sem contagem.", erro)
+            for tentativa, espera in enumerate((*ESPERAS_RETENTATIVA_RSS, None)):
+                try:
+                    contagem = consulta_rss(candidata, agora, nome_empresa)
+                    break
+                except BloqueioRSS as erro:
+                    if espera is None:
+                        consultas_interrompidas = True
+                        LOG.error(
+                            "RSS continua limitando as consultas após as tentativas (%s); "
+                            "as próximas ações ficam sem contagem.", erro,
+                        )
+                        break
+                    LOG.warning(
+                        "RSS limitou a consulta de %s (%s); nova tentativa em %d s (%d/%d).",
+                        candidata["ticker"], erro, espera, tentativa + 1, len(ESPERAS_RETENTATIVA_RSS),
+                    )
+                    time.sleep(espera)
             if contagem is None:
                 falhas_seguidas += 1
                 if falhas_seguidas >= 3:
